@@ -1,0 +1,81 @@
+:root {
+  --vermelho-vibrante: #E30613;
+  --azul-cobalto: #0B38A8;
+  --verde-folhagem: #63A615;
+  --verde-floresta: #1E4D12;
+  --marrom-galho: #7A6A63;
+  --preto-grafite: #1A1D24;
+  --branco-gelo: #F2F4F7;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--branco-gelo);
+  color: var(--preto-grafite);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-primario {
+  background-color: var(--azul-cobalto);
+  color: var(--branco-gelo);
+  padding: 0.6rem 1.2rem;
+}
+.btn-primario:hover {
+  opacity: 0.9;
+}
+
+.btn-sucesso {
+  background-color: var(--verde-folhagem);
+  color: #ffffff;
+  padding: 0.6rem 1.2rem;
+}
+.btn-sucesso:hover {
+  background-color: var(--verde-floresta);
+}
+
+.btn-perigo {
+  background-color: var(--vermelho-vibrante);
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+}
+
+.badge-atraso {
+  background-color: var(--vermelho-vibrante);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+}
+
+.badge-concluida {
+  background-color: var(--verde-folhagem);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+}
+
+.card {
+  background-color: #ffffff;
+  border: 1px solid rgba(122, 106, 99, 0.25);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
