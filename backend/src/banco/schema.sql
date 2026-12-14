@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  senhaHash TEXT NOT NULL,
+  perfil TEXT NOT NULL DEFAULT 'FUNCIONARIA',
+  ativo INTEGER NOT NULL DEFAULT 1,
+  podeCriar INTEGER NOT NULL DEFAULT 0,
+  podeEditar INTEGER NOT NULL DEFAULT 0,
+  podeExcluir INTEGER NOT NULL DEFAULT 0,
+  podeVerTodas INTEGER NOT NULL DEFAULT 0,
+  criadoEm TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS demandas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  titulo TEXT NOT NULL,
+  descricao TEXT DEFAULT '',
+  clienteNome TEXT DEFAULT '',
+  prazo TEXT NOT NULL,
+  responsavelId INTEGER NOT NULL,
+  criadoPorId INTEGER NOT NULL,
+  concluida INTEGER NOT NULL DEFAULT 0,
+  concluidaEm TEXT,
+  feitaEmAtraso INTEGER NOT NULL DEFAULT 0,
+  editadoPorNome TEXT,
+  editadoEm TEXT,
+  criadoEm TEXT NOT NULL,
+  FOREIGN KEY (responsavelId) REFERENCES usuarios(id),
+  FOREIGN KEY (criadoPorId) REFERENCES usuarios(id)
+);
