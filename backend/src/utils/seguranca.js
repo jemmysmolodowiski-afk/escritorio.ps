@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { AppError } from "../errors/AppError.js";
 
-const SEGREDO = process.env.CHAVE_TOKEN || "escritorio-ps-chave-padrao";
+// Sem CHAVE_TOKEN no .env, gera uma chave aleatória a cada início (os logins expiram ao reiniciar).
+const SEGREDO = process.env.CHAVE_TOKEN || crypto.randomBytes(32).toString("hex");
 const VALIDADE_MS = 7 * 24 * 60 * 60 * 1000;
 
 function assinar(payload) {
@@ -21,17 +22,17 @@ export function gerarToken(usuario) {
 
 export function verificarToken(token) {
   const [payload, assinatura] = String(token || "").split(".");
-  if (!payload || !assinatura) throw new AppError(401, "Token inválido.");
+  if (!payload || !assinatura) throw new AppError("Token inválido.", 401);
 
   const recebida = Buffer.from(assinatura);
   const esperada = Buffer.from(assinar(payload));
   if (recebida.length !== esperada.length || !crypto.timingSafeEqual(recebida, esperada)) {
-    throw new AppError(401, "Assinatura de token inválida.");
+    throw new AppError("Assinatura de token inválida.", 401);
   }
 
   const dados = JSON.parse(Buffer.from(payload, "base64url").toString("utf-8"));
   if (!dados.id || dados.exp < Date.now()) {
-    throw new AppError(401, "Sessão expirada.");
+    throw new AppError("Sessão expirada.", 401);
   }
 
   return dados.id;

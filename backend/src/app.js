@@ -1,29 +1,31 @@
 import express from "express";
-import cors from "cors";
-import { AppError } from "./errors/AppError.js";
 import authRoutes from "./routes/auth.routes.js";
 import usuariosRoutes from "./routes/usuarios.routes.js";
 import demandasRoutes from "./routes/demandas.routes.js";
+import { rotaNaoEncontrada } from "./middlewares/rotaNaoEncontrada.js";
+import { tratadorDeErros } from "./middlewares/tratadorDeErros.js";
 
 const app = express();
 
-app.use(cors());
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json());
 
-app.get("/saude", (_req, res) => {
-  res.status(200).json({ status: "ok", sistema: "Escritório PS — Paulo Setúbal" });
+app.get("/saude", (req, res) => {
+  res.status(200).json({ status: "ok", sistema: "Escritório PS" });
 });
 
 app.use("/auth", authRoutes);
 app.use("/usuarios", usuariosRoutes);
 app.use("/demandas", demandasRoutes);
 
-app.use((err, _req, res, _next) => {
-  if (err instanceof AppError) {
-    return res.status(err.statusCode).json({ erro: err.message });
-  }
-  console.error(err);
-  return res.status(500).json({ erro: "Erro interno do servidor." });
-});
+app.use(rotaNaoEncontrada);
+app.use(tratadorDeErros);
 
 export default app;
