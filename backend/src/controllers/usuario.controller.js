@@ -1,19 +1,28 @@
 import { usuarioService } from "../services/usuario.service.js";
 
 export const usuarioController = {
-  listar(_req, res) {
-    const equipe = usuarioService.listarEquipe();
-    return res.status(200).json(equipe);
+  listar(req, res) {
+    res.status(200).json(usuarioService.listar(req.usuario));
+  },
+
+  buscarPorId(req, res) {
+    res.status(200).json(usuarioService.buscarPorId(Number(req.params.id)));
   },
 
   criar(req, res) {
-    const nova = usuarioService.cadastrarFuncionaria(req.body || {});
-    return res.status(201).json(nova);
+    res.status(201).json(usuarioService.criar(req.body));
+  },
+
+  atualizar(req, res) {
+    res.status(200).json(usuarioService.atualizar(Number(req.params.id), req.body));
   },
 
   atualizarPermissoes(req, res) {
-    const id = Number(req.params.id);
-    const atualizada = usuarioService.atualizarPermissoes(id, req.body || {});
-    return res.status(200).json(atualizada);
+    res.status(200).json(usuarioService.atualizarPermissoes(Number(req.params.id), req.body));
+  },
+
+  remover(req, res) {
+    usuarioService.remover(Number(req.params.id));
+    res.status(204).send();
   },
 };
