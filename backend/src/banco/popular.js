@@ -11,7 +11,7 @@ const agora = new Date().toISOString();
 
 const usuariosIniciais = [
   {
-    nome: "Paulo Setúbal (Gerente)",
+    nome: "Gerente",
     email: "paulo@escritoriops.com.br",
     senhaHash: gerarHashSenha("123456"),
     perfil: "GERENTE",
