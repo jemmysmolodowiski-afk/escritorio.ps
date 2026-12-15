@@ -2,30 +2,27 @@ import { demandaService } from "../services/demanda.service.js";
 
 export const demandaController = {
   listar(req, res) {
-    const lista = demandaService.listar(req.usuario, req.query);
-    return res.status(200).json(lista);
+    res.status(200).json(demandaService.listar(req.usuario, req.query));
+  },
+
+  buscarPorId(req, res) {
+    res.status(200).json(demandaService.buscarPorId(req.usuario, Number(req.params.id)));
   },
 
   criar(req, res) {
-    const criada = demandaService.criar(req.usuario, req.body || {});
-    return res.status(201).json(criada);
+    res.status(201).json(demandaService.criar(req.usuario, req.body));
   },
 
-  editar(req, res) {
-    const id = Number(req.params.id);
-    const atualizada = demandaService.editar(req.usuario, id, req.body || {});
-    return res.status(200).json(atualizada);
+  atualizar(req, res) {
+    res.status(200).json(demandaService.atualizar(req.usuario, Number(req.params.id), req.body));
   },
 
-  alternarConclusao(req, res) {
-    const id = Number(req.params.id);
-    const atualizada = demandaService.alternarConclusao(req.usuario, id);
-    return res.status(200).json(atualizada);
+  concluir(req, res) {
+    res.status(200).json(demandaService.concluir(req.usuario, Number(req.params.id)));
   },
 
-  excluir(req, res) {
-    const id = Number(req.params.id);
-    demandaService.excluir(req.usuario, id);
-    return res.status(204).send();
+  remover(req, res) {
+    demandaService.remover(req.usuario, Number(req.params.id));
+    res.status(204).send();
   },
 };

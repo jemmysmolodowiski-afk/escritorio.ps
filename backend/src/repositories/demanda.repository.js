@@ -1,40 +1,52 @@
 import db from "../banco/conexao.js";
 
-const SELECT_BASE = `
-  SELECT d.*,
-         u.nome AS responsavelNome,
-         c.nome AS criadoPorNome
-  FROM demandas d
-  JOIN usuarios u ON u.id = d.responsavelId
-  JOIN usuarios c ON c.id = d.criadoPorId
-`;
-
 export const demandaRepository = {
   buscarPorId(id) {
-    return db.prepare(`${SELECT_BASE} WHERE d.id = ?`).get(id);
+    return db
+      .prepare(
+        `SELECT d.*, u.nome AS responsavelNome, c.nome AS criadoPorNome
+         FROM demandas d
+         JOIN usuarios u ON u.id = d.responsavelId
+         JOIN usuarios c ON c.id = d.criadoPorId
+         WHERE d.id = ?`,
+      )
+      .get(id);
   },
 
-  listarTodas() {
-    return db.prepare(`${SELECT_BASE} ORDER BY d.concluida ASC, d.prazo ASC, d.id DESC`).all();
+  listar() {
+    return db
+      .prepare(
+        `SELECT d.*, u.nome AS responsavelNome, c.nome AS criadoPorNome
+         FROM demandas d
+         JOIN usuarios u ON u.id = d.responsavelId
+         JOIN usuarios c ON c.id = d.criadoPorId
+         ORDER BY d.concluida ASC, d.prazo ASC, d.id DESC`,
+      )
+      .all();
   },
 
   listarPorResponsavel(responsavelId) {
     return db
       .prepare(
-        `${SELECT_BASE} WHERE d.responsavelId = ? ORDER BY d.concluida ASC, d.prazo ASC, d.id DESC`,
+        `SELECT d.*, u.nome AS responsavelNome, c.nome AS criadoPorNome
+         FROM demandas d
+         JOIN usuarios u ON u.id = d.responsavelId
+         JOIN usuarios c ON c.id = d.criadoPorId
+         WHERE d.responsavelId = ?
+         ORDER BY d.concluida ASC, d.prazo ASC, d.id DESC`,
       )
       .all(responsavelId);
   },
 
   criar({ titulo, descricao, clienteNome, prazo, responsavelId, criadoPorId, criadoEm }) {
-    const res = db
+    const resultado = db
       .prepare(
         `INSERT INTO demandas
-        (titulo, descricao, clienteNome, prazo, responsavelId, criadoPorId, concluida, concluidaEm, feitaEmAtraso, criadoEm)
-        VALUES (?, ?, ?, ?, ?, ?, 0, NULL, 0, ?)`,
+         (titulo, descricao, clienteNome, prazo, responsavelId, criadoPorId, concluida, concluidaEm, feitaEmAtraso, criadoEm)
+         VALUES (?, ?, ?, ?, ?, ?, 0, NULL, 0, ?)`,
       )
       .run(titulo, descricao, clienteNome, prazo, responsavelId, criadoPorId, criadoEm);
-    return this.buscarPorId(Number(res.lastInsertRowid));
+    return this.buscarPorId(Number(resultado.lastInsertRowid));
   },
 
   atualizar(
@@ -58,7 +70,7 @@ export const demandaRepository = {
     return this.buscarPorId(id);
   },
 
-  excluir(id) {
+  remover(id) {
     return db.prepare("DELETE FROM demandas WHERE id = ?").run(id);
   },
 };

@@ -7,8 +7,9 @@ const router = Router();
 router.use(exigirAutenticacao);
 router.get("/", demandaController.listar);
 router.post("/", demandaController.criar);
-router.patch("/:id", demandaController.editar);
-router.patch("/:id/concluir", demandaController.alternarConclusao);
-router.delete("/:id", demandaController.excluir);
+router.get("/:id", demandaController.buscarPorId);
+router.patch("/:id", demandaController.atualizar);
+router.patch("/:id/concluir", demandaController.concluir);
+router.delete("/:id", demandaController.remover);
 
 export default router;

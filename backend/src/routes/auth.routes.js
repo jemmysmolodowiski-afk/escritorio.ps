@@ -5,6 +5,6 @@ import { exigirAutenticacao } from "../middlewares/auth.middleware.js";
 const router = Router();
 
 router.post("/login", authController.login);
-router.get("/eu", exigirAutenticacao, authController.perfilAtual);
+router.get("/eu", exigirAutenticacao, authController.perfil);
 
 export default router;

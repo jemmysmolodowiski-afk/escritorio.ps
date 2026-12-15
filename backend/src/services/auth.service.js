@@ -3,25 +3,22 @@ import { usuarioRepository } from "../repositories/usuario.repository.js";
 import { gerarHashSenha, gerarToken } from "../utils/seguranca.js";
 
 export const authService = {
-  autenticar(email, senha) {
+  login({ email, senha } = {}) {
     if (!email || !senha) {
-      throw new AppError(400, "Informe e-mail e senha.");
+      throw new AppError("Informe e-mail e senha.");
     }
 
-    const emailNormalizado = String(email).trim().toLowerCase();
-    const usuario = usuarioRepository.buscarPorEmail(emailNormalizado);
+    const usuario = usuarioRepository.buscarPorEmail(String(email).trim().toLowerCase());
 
     if (!usuario || usuario.senhaHash !== gerarHashSenha(senha)) {
-      throw new AppError(401, "E-mail ou senha inválidos.");
+      throw new AppError("E-mail ou senha inválidos.", 401);
     }
 
     if (usuario.ativo !== 1) {
-      throw new AppError(403, "Acesso suspenso pelo gerente do escritório.");
+      throw new AppError("Acesso suspenso pelo gerente do escritório.", 403);
     }
 
-    const { senhaHash: _omitido, ...usuarioPublico } = usuario;
-    const token = gerarToken(usuarioPublico);
-
-    return { token, usuario: usuarioPublico };
+    const { senhaHash, ...dados } = usuario;
+    return { token: gerarToken(dados), usuario: dados };
   },
 };
