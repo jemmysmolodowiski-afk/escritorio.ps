@@ -17,7 +17,19 @@ async function request(endpoint, options = {}) {
     },
   };
 
-  const response = await fetch(`${API_URL}${endpoint}`, config);
+  let response;
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, config);
+  } catch {
+    throw new Error("Não foi possível conectar ao servidor. Verifique se a API está rodando.");
+  }
+
+  // Token vencido ou inválido: limpa a sessão e avisa o App para voltar ao login.
+  if (response.status === 401 && token) {
+    removerToken();
+    window.dispatchEvent(new Event("sessao-expirada"));
+    throw new Error("Sua sessão expirou. Entre novamente.");
+  }
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
@@ -37,8 +49,12 @@ export const api = {
   // Usuários e Permissões (Gerente)
   listarUsuarios: () => request("/usuarios"),
   criarUsuario: (dados) => request("/usuarios", { method: "POST", body: JSON.stringify(dados) }),
+  atualizarUsuario: (id, dados) =>
+    request(`/usuarios/${id}`, { method: "PATCH", body: JSON.stringify(dados) }),
   atualizarPermissoes: (id, permissoes) =>
     request(`/usuarios/${id}/permissoes`, { method: "PATCH", body: JSON.stringify(permissoes) }),
+
+  removerUsuario: (id) => request(`/usuarios/${id}`, { method: "DELETE" }),
 
   // Demandas
   listarDemandas: (filtros = "") => request(`/demandas${filtros ? `?${filtros}` : ""}`),

@@ -1,18 +1,17 @@
 import { inputCss, labelCss } from "../styles/formulario";
 
+const TIPO_INPUT = { dia: "date", mes: "month", ano: "number" };
+
 export function AbaHistorico({
   demandas,
   equipe,
-  fResp,
-  setFResp,
-  fStatus,
-  setFStatus,
-  fTipoData,
-  setFTipoData,
-  fValorData,
-  setFValorData,
+  filtros,
+  onMudarFiltros,
+  onLimparFiltros,
   renderCard,
 }) {
+  const mudar = (campo, valor) => onMudarFiltros({ ...filtros, [campo]: valor });
+
   return (
     <div>
       <h2 style={{ fontSize: "1.35rem", marginBottom: "1rem" }}>Histórico de Demandas</h2>
@@ -28,7 +27,11 @@ export function AbaHistorico({
       >
         <div>
           <label style={labelCss}>Responsável</label>
-          <select value={fResp} onChange={(e) => setFResp(e.target.value)} style={inputCss}>
+          <select
+            value={filtros.responsavelId}
+            onChange={(e) => mudar("responsavelId", e.target.value)}
+            style={inputCss}
+          >
             <option value="">Todos</option>
             {equipe.map((m) => (
               <option key={m.id} value={m.id}>
@@ -39,7 +42,11 @@ export function AbaHistorico({
         </div>
         <div>
           <label style={labelCss}>Status</label>
-          <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} style={inputCss}>
+          <select
+            value={filtros.status}
+            onChange={(e) => mudar("status", e.target.value)}
+            style={inputCss}
+          >
             <option value="">Todos</option>
             <option value="PENDENTE">Pendente</option>
             <option value="ATRASADA">Atrasada</option>
@@ -49,11 +56,8 @@ export function AbaHistorico({
         <div>
           <label style={labelCss}>Período</label>
           <select
-            value={fTipoData}
-            onChange={(e) => {
-              setFTipoData(e.target.value);
-              setFValorData("");
-            }}
+            value={filtros.tipoData}
+            onChange={(e) => onMudarFiltros({ ...filtros, tipoData: e.target.value, valorData: "" })}
             style={inputCss}
           >
             <option value="dia">Por Dia</option>
@@ -63,39 +67,18 @@ export function AbaHistorico({
         </div>
         <div>
           <label style={labelCss}>Data</label>
-          {fTipoData === "dia" && (
-            <input
-              type="date"
-              value={fValorData}
-              onChange={(e) => setFValorData(e.target.value)}
-              style={inputCss}
-            />
-          )}
-          {fTipoData === "mes" && (
-            <input
-              type="month"
-              value={fValorData}
-              onChange={(e) => setFValorData(e.target.value)}
-              style={inputCss}
-            />
-          )}
-          {fTipoData === "ano" && (
-            <input
-              type="number"
-              placeholder="Ex: 2026"
-              value={fValorData}
-              onChange={(e) => setFValorData(e.target.value)}
-              style={{ ...inputCss, width: "110px" }}
-            />
-          )}
+          <input
+            key={filtros.tipoData}
+            type={TIPO_INPUT[filtros.tipoData]}
+            placeholder={filtros.tipoData === "ano" ? "Ex: 2026" : undefined}
+            value={filtros.valorData}
+            onChange={(e) => mudar("valorData", e.target.value)}
+            style={filtros.tipoData === "ano" ? { ...inputCss, width: "110px" } : inputCss}
+          />
         </div>
         <button
           type="button"
-          onClick={() => {
-            setFResp("");
-            setFStatus("");
-            setFValorData("");
-          }}
+          onClick={onLimparFiltros}
           style={{ backgroundColor: "var(--marrom-galho)", color: "#fff", padding: "0.55rem 1rem" }}
         >
           Limpar Filtros
