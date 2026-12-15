@@ -1,60 +1,95 @@
 # Escritório PS — Gestão Interna de Demandas
 
-Sistema web administrativo para controle e distribuição de demandas entre uma equipe de até 5 colaboradores (1 gerente e até 4 funcionárias). Permite criar, atribuir prazos, acompanhar entregas em tempo real, registrar tarefas concluídas em atraso e filtrar todo o histórico por responsável, status ou período.
+Sistema web para distribuir e acompanhar as demandas de um escritório com até 5 pessoas (1 gerente e até 4 membros da equipe). O gerente cria tarefas com prazo e responsável, controla as permissões de cada pessoa e consulta o histórico filtrando por responsável, status ou período, com destaque para o que foi entregue em atraso.
 
-## Tecnologias Utilizadas
+![Tela do painel de demandas](docs/painel.png)
 
-- **Back-end:** Node.js, Express 5 e SQLite nativo (`node:sqlite`)
+## Tecnologias
+
+- **Back-end:** Node.js, Express 5 e SQLite nativo do Node (`node:sqlite`), sem ORM
 - **Front-end:** React 19 e Vite
-- **Identidade Visual:** Paleta de cores **Arara** (`#0B38A8`, `#1A1D24`, `#63A615`, `#E30613`, `#F2F4F7`)
 
-## Como Rodar o Projeto Localmente
+## Como rodar
 
 ### 1. Pré-requisitos
-- Node.js v22.13+ instalado
+- Node.js **v22.13 ou mais recente** (`node -v` para conferir)
 
-### 2. Configurar e iniciar o Back-end (Porta `3001`)
+### 2. Back-end (porta `3001`)
 ```bash
 cd backend
-cp .env.example .env
 npm install
+cp .env.example .env
 npm run popular
 npm run dev
 ```
+- `cp` funciona no Git Bash, no PowerShell, no Linux e no macOS. No Prompt de Comando (cmd), use `copy .env.example .env`.
+- No `.env`, preencha `CHAVE_TOKEN` com qualquer texto longo e secreto. Se ficar vazia, a API gera uma chave aleatória a cada início, e os logins expiram quando o servidor reinicia.
+- `npm run popular` cria as contas e demandas de exemplo. Pode ser rodado mais de uma vez sem duplicar nada.
+- Para conferir: abra `http://localhost:3001/saude`, que deve responder com `"status": "ok"`.
 
-### 3. Configurar e iniciar o Front-end (Porta `5173`)
-Em um segundo terminal, a partir da raiz do projeto:
+### 3. Front-end (porta `5173`)
+Em um **segundo terminal**, a partir da raiz do projeto:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Acesse **`http://localhost:5173`** no navegador.
+Acesse **http://localhost:5173**.
 
-### Contas de Teste (criadas pelo `npm run popular`)
-- **Gerente:** `paulo@escritoriops.com.br` | Senha: `123456`
-- **Funcionária (acesso amplo):** `ana@escritoriops.com.br` | Senha: `123456`
-- **Funcionária (restrita):** `beatriz@escritoriops.com.br` | Senha: `123456`
+### Contas de exemplo (criadas pelo `npm run popular`)
+| Perfil | E-mail | Senha |
+| :--- | :--- | :--- |
+| Gerente | `paulo@escritoriops.com.br` | `123456` |
+| Equipe (acesso amplo) | `ana@escritoriops.com.br` | `123456` |
+| Equipe (restrita) | `beatriz@escritoriops.com.br` | `123456` |
+
+## Como usar
+
+**Gerente** (acesso total)
+- **Painel de Demandas:** cria, edita, exclui e conclui qualquer demanda.
+- **Histórico e Filtros:** vê todas as demandas, filtrando por responsável, status ou período.
+- **Equipe e Permissões** (só o gerente vê esta aba):
+  - cadastra pessoas (até 5 ativas no total, senha com no mínimo 8 caracteres);
+  - ✏️ edita o nome e o e-mail de qualquer pessoa, inclusive o próprio;
+  - marca o que cada pessoa pode fazer: **Criar**, **Editar**, **Excluir** e **Ver Todas**;
+  - 🗑️ remove o acesso de alguém. A pessoa sai da lista, mas as demandas dela continuam no histórico.
+
+**Equipe**
+- Vê só as próprias demandas, a menos que o gerente marque **Ver Todas**.
+- Cria, edita ou exclui demandas apenas se o gerente liberou a permissão correspondente.
+- Pode sempre marcar como concluídas as demandas que estão com ela.
+
+**Sessão:** o login vale por 7 dias. Se expirar, o sistema volta sozinho para a tela de login.
 
 ## Rotas da API
 
-| Método | Rota | Descrição | Permissão |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/saude` | Verifica se a API está ativa | Pública |
-| `POST` | `/auth/login` | Autentica usuário e retorna token | Pública |
-| `GET` | `/auth/eu` | Retorna dados e permissões do usuário logado | Autenticado |
-| `GET` | `/demandas` | Lista demandas (aceita `?responsavelId=`, `status=`, `dia=`, `mes=`, `ano=`) | Autenticado |
-| `POST` | `/demandas` | Cria nova demanda com prazo e responsável | Gerente ou `podeCriar` |
-| `PATCH` | `/demandas/:id` | Edita título, descrição, prazo ou responsável | Gerente ou `podeEditar` |
-| `PATCH` | `/demandas/:id/concluir` | Marca/desmarca conclusão e calcula tag `Feita em atraso` | Autenticado |
-| `DELETE` | `/demandas/:id` | Remove uma demanda | Gerente ou `podeExcluir` |
-| `GET` | `/usuarios` | Lista membros ativos da equipe | Autenticado |
-| `POST` | `/usuarios` | Cadastra nova funcionária (limite máximo de 5 usuários) | Apenas Gerente |
-| `PATCH` | `/usuarios/:id/permissoes` | Atualiza permissões granulares de cada funcionária | Apenas Gerente |
+Todas as rotas, exceto `/saude` e `/auth/login`, exigem o cabeçalho `Authorization: Bearer <token>`. Erros sempre voltam como `{ "erro": "mensagem" }`.
 
-## Decisões Técnicas
+| Método | Rota | Descrição | Sucesso | Permissão |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/saude` | Verifica se a API está no ar | 200 | Pública |
+| `POST` | `/auth/login` | Autentica e devolve o token | 200 | Pública |
+| `GET` | `/auth/eu` | Dados e permissões do usuário logado | 200 | Autenticado |
+| `GET` | `/demandas` | Lista demandas (filtros: `responsavelId`, `status`, `dia`, `mes`, `ano`) | 200 | Autenticado |
+| `GET` | `/demandas/:id` | Busca uma demanda | 200 | Autenticado |
+| `POST` | `/demandas` | Cria uma demanda | 201 | Gerente ou `podeCriar` |
+| `PATCH` | `/demandas/:id` | Altera título, descrição, cliente, prazo ou responsável | 200 | Gerente ou `podeEditar` |
+| `PATCH` | `/demandas/:id/concluir` | Marca ou desmarca a conclusão | 200 | Autenticado |
+| `DELETE` | `/demandas/:id` | Remove uma demanda | 204 | Gerente ou `podeExcluir` |
+| `GET` | `/usuarios` | Lista os membros ativos, gerente primeiro. Quem não é gerente recebe só `id`, `nome` e `perfil` | 200 | Autenticado |
+| `GET` | `/usuarios/:id` | Busca um membro com e-mail e permissões | 200 | Gerente |
+| `POST` | `/usuarios` | Cadastra um membro (limite de 5 ativos, senha com 8+ caracteres) | 201 | Gerente |
+| `PATCH` | `/usuarios/:id` | Altera nome e e-mail de um membro | 200 | Gerente |
+| `PATCH` | `/usuarios/:id/permissoes` | Altera as permissões de um membro | 200 | Gerente |
+| `DELETE` | `/usuarios/:id` | Remove o acesso de um membro | 204 | Gerente |
 
-1. **Separação estrita em camadas no Back-end (`routes -> controller -> service -> repository`):** Isola regras de negócio (como limite de 5 usuários e cálculo de atraso) nos *services*, deixando queries parametrizadas (`?`) apenas nos *repositories*.
-2. **SQLite nativo do Node.js:** Elimina problemas de compilação nativa (`node-gyp`) em ambientes Windows e mantém persistência em arquivo local sem depender de serviços externos.
-3. **Permissões granulares por funcionária:** O gerente controla individualmente quem pode criar, editar, excluir ou visualizar demandas de toda a equipe.
-4. **Centralização de chamadas HTTP no Front-end (`src/services/api.js`):** Nenhum componente realiza `fetch` diretamente; toda comunicação e envio de token passam por um único serviço.
+**Códigos de erro:** `400` dados inválidos · `401` sem login · `403` sem permissão · `404` não encontrado · `409` conflito (e-mail repetido ou limite de 5 atingido).
+
+## Decisões técnicas
+
+1. **Camadas no back-end (`routes → controller → service → repository`).** O controller só lida com `req`/`res`, o service concentra as validações e regras (limite de 5 pessoas, cálculo de atraso) e o repository só executa SQL, sempre com `?`. Assim cada regra fica em um único lugar.
+2. **Ordem das validações no service:** campos obrigatórios → formato → regra de negócio → duplicidade. O usuário recebe primeiro o erro mais básico, e o banco só é consultado quando os dados já fazem sentido.
+3. **Remover membro desativa em vez de apagar.** As demandas guardam quem foi o responsável. Apagar a pessoa quebraria o histórico (e a chave estrangeira), então ela só perde o acesso e sai da lista.
+4. **SQLite nativo do Node.** Não precisa compilar nada (`node-gyp`) no Windows e os dados ficam num arquivo que sobrevive ao reinício do servidor.
+5. **Front sem `fetch` espalhado.** Toda chamada passa por `src/services/api.js`, que anexa o token e traduz falhas de conexão numa mensagem clara. Os hooks `useDados` e `useAviso` separam a busca de dados e os avisos da tela, deixando os componentes só com a interface.
+6. **Dados da equipe só para o gerente.** A lista de pessoas é usada por todos para escolher o responsável de uma demanda, mas quem não é gerente recebe apenas `id`, `nome` e `perfil`. E-mails e permissões dos colegas não saem da API para quem não precisa deles.
