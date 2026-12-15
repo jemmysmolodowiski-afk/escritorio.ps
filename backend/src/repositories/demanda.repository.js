@@ -15,11 +15,7 @@ export const demandaRepository = {
   },
 
   listarTodas() {
-    return db
-      .prepare(
-        `${SELECT_BASE} ORDER BY d.concluida ASC, d.prazo ASC, d.id DESC`,
-      )
-      .all();
+    return db.prepare(`${SELECT_BASE} ORDER BY d.concluida ASC, d.prazo ASC, d.id DESC`).all();
   },
 
   listarPorResponsavel(responsavelId) {
@@ -30,59 +26,26 @@ export const demandaRepository = {
       .all(responsavelId);
   },
 
-  criar({
-    titulo,
-    descricao,
-    clienteNome,
-    prazo,
-    responsavelId,
-    criadoPorId,
-    criadoEm,
-  }) {
+  criar({ titulo, descricao, clienteNome, prazo, responsavelId, criadoPorId, criadoEm }) {
     const res = db
       .prepare(
         `INSERT INTO demandas
         (titulo, descricao, clienteNome, prazo, responsavelId, criadoPorId, concluida, concluidaEm, feitaEmAtraso, criadoEm)
         VALUES (?, ?, ?, ?, ?, ?, 0, NULL, 0, ?)`,
       )
-      .run(
-        titulo,
-        descricao,
-        clienteNome,
-        prazo,
-        responsavelId,
-        criadoPorId,
-        criadoEm,
-      );
+      .run(titulo, descricao, clienteNome, prazo, responsavelId, criadoPorId, criadoEm);
     return this.buscarPorId(Number(res.lastInsertRowid));
   },
 
   atualizar(
     id,
-    {
-      titulo,
-      descricao,
-      clienteNome,
-      prazo,
-      responsavelId,
-      editadoPorNome,
-      editadoEm,
-    },
+    { titulo, descricao, clienteNome, prazo, responsavelId, editadoPorNome, editadoEm },
   ) {
     db.prepare(
       `UPDATE demandas
        SET titulo = ?, descricao = ?, clienteNome = ?, prazo = ?, responsavelId = ?, editadoPorNome = ?, editadoEm = ?
        WHERE id = ?`,
-    ).run(
-      titulo,
-      descricao,
-      clienteNome,
-      prazo,
-      responsavelId,
-      editadoPorNome,
-      editadoEm,
-      id,
-    );
+    ).run(titulo, descricao, clienteNome, prazo, responsavelId, editadoPorNome, editadoEm, id);
     return this.buscarPorId(id);
   },
 

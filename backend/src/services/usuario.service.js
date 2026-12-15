@@ -1,6 +1,8 @@
 import { AppError } from "../errors/AppError.js";
 import { usuarioRepository } from "../repositories/usuario.repository.js";
-import { gerarHashSenha } from "./auth.service.js";
+import { gerarHashSenha } from "../utils/seguranca.js";
+
+const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const usuarioService = {
   listarEquipe() {
@@ -14,11 +16,8 @@ export const usuarioService = {
       .toLowerCase();
     const senha = String(dados.senha || "").trim();
 
-    if (!nome || !email || senha.length < 4) {
-      throw new AppError(
-        400,
-        "Informe nome, e-mail válido e senha com pelo menos 4 caracteres.",
-      );
+    if (!nome || !REGEX_EMAIL.test(email) || senha.length < 4) {
+      throw new AppError(400, "Informe nome, e-mail válido e senha com pelo menos 4 caracteres.");
     }
 
     if (usuarioRepository.contarAtivos() >= 5) {
@@ -29,10 +28,7 @@ export const usuarioService = {
     }
 
     if (usuarioRepository.buscarPorEmail(email)) {
-      throw new AppError(
-        409,
-        "Já existe uma conta cadastrada com este e-mail.",
-      );
+      throw new AppError(409, "Já existe uma conta cadastrada com este e-mail.");
     }
 
     return usuarioRepository.criar({
@@ -55,18 +51,11 @@ export const usuarioService = {
     }
 
     if (alvo.perfil === "GERENTE") {
-      throw new AppError(
-        403,
-        "As permissões da gerência não podem ser restringidas.",
-      );
+      throw new AppError(403, "As permissões da gerência não podem ser restringidas.");
     }
 
     const ativo = dados.ativo === undefined ? alvo.ativo : dados.ativo ? 1 : 0;
-    if (
-      ativo === 1 &&
-      alvo.ativo === 0 &&
-      usuarioRepository.contarAtivos() >= 5
-    ) {
+    if (ativo === 1 && alvo.ativo === 0 && usuarioRepository.contarAtivos() >= 5) {
       throw new AppError(400, "Limite máximo de 5 membros ativos atingido.");
     }
 

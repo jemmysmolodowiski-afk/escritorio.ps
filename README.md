@@ -11,7 +11,7 @@ Sistema web administrativo para controle e distribuição de demandas entre uma 
 ## Como Rodar o Projeto Localmente
 
 ### 1. Pré-requisitos
-- Node.js v22+ instalado
+- Node.js v22.13+ instalado
 
 ### 2. Configurar e iniciar o Back-end (Porta `3001`)
 ```bash

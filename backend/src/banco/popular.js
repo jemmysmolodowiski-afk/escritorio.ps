@@ -1,9 +1,5 @@
-import crypto from "node:crypto";
 import db from "./conexao.js";
-
-function gerarHashSenha(senha) {
-  return crypto.createHash("sha256").update(senha).digest("hex");
-}
+import { gerarHashSenha } from "../utils/seguranca.js";
 
 function dataRelativa(diasOffset) {
   const data = new Date();
@@ -76,17 +72,13 @@ for (const u of usuariosIniciais) {
   );
 }
 
-const totalDemandas = db
-  .prepare("SELECT COUNT(*) AS total FROM demandas")
-  .get().total;
+const totalDemandas = db.prepare("SELECT COUNT(*) AS total FROM demandas").get().total;
 
 if (totalDemandas === 0) {
   const paulo = db
     .prepare("SELECT id FROM usuarios WHERE email = ?")
     .get("paulo@escritoriops.com.br");
-  const ana = db
-    .prepare("SELECT id FROM usuarios WHERE email = ?")
-    .get("ana@escritoriops.com.br");
+  const ana = db.prepare("SELECT id FROM usuarios WHERE email = ?").get("ana@escritoriops.com.br");
   const beatriz = db
     .prepare("SELECT id FROM usuarios WHERE email = ?")
     .get("beatriz@escritoriops.com.br");

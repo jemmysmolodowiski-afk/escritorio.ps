@@ -1,11 +1,6 @@
-import crypto from "node:crypto";
 import { AppError } from "../errors/AppError.js";
 import { usuarioRepository } from "../repositories/usuario.repository.js";
-import { gerarToken } from "../middlewares/auth.middleware.js";
-
-export function gerarHashSenha(senha) {
-  return crypto.createHash("sha256").update(String(senha)).digest("hex");
-}
+import { gerarHashSenha, gerarToken } from "../utils/seguranca.js";
 
 export const authService = {
   autenticar(email, senha) {

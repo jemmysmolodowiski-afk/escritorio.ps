@@ -9,21 +9,15 @@ export const usuarioRepository = {
   },
 
   buscarPorId(id) {
-    return db
-      .prepare(`SELECT ${CAMPOS_PUBLICOS} FROM usuarios WHERE id = ?`)
-      .get(id);
+    return db.prepare(`SELECT ${CAMPOS_PUBLICOS} FROM usuarios WHERE id = ?`).get(id);
   },
 
   listarTodos() {
-    return db
-      .prepare(`SELECT ${CAMPOS_PUBLICOS} FROM usuarios ORDER BY id ASC`)
-      .all();
+    return db.prepare(`SELECT ${CAMPOS_PUBLICOS} FROM usuarios ORDER BY id ASC`).all();
   },
 
   contarAtivos() {
-    return db
-      .prepare("SELECT COUNT(*) AS total FROM usuarios WHERE ativo = 1")
-      .get().total;
+    return db.prepare("SELECT COUNT(*) AS total FROM usuarios WHERE ativo = 1").get().total;
   },
 
   criar({
@@ -57,10 +51,7 @@ export const usuarioRepository = {
     return this.buscarPorId(Number(res.lastInsertRowid));
   },
 
-  atualizarPermissoes(
-    id,
-    { podeCriar, podeEditar, podeExcluir, podeVerTodas, ativo },
-  ) {
+  atualizarPermissoes(id, { podeCriar, podeEditar, podeExcluir, podeVerTodas, ativo }) {
     db.prepare(
       `UPDATE usuarios
        SET podeCriar = ?, podeEditar = ?, podeExcluir = ?, podeVerTodas = ?, ativo = ?

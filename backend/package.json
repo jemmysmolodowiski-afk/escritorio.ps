@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "popular": "node src/banco/popular.js"
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "popular": "node --env-file-if-exists=.env src/banco/popular.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

@@ -11,9 +11,7 @@ app.use(cors());
 app.use(express.json());
 
 app.get("/saude", (_req, res) => {
-  res
-    .status(200)
-    .json({ status: "ok", sistema: "Escritório PS — Paulo Setúbal" });
+  res.status(200).json({ status: "ok", sistema: "Escritório PS — Paulo Setúbal" });
 });
 
 app.use("/auth", authRoutes);

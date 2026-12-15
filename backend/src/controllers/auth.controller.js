@@ -1,4 +1,4 @@
-import { authService } from '../services/auth.service.js';
+import { authService } from "../services/auth.service.js";
 
 export const authController = {
   login(req, res) {
@@ -11,4 +11,3 @@ export const authController = {
     return res.status(200).json({ usuario: req.usuario });
   },
 };
-
