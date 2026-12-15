@@ -3,27 +3,24 @@ import { api, salvarToken } from "../services/api";
 import { inputCss, labelCss } from "../styles/formulario";
 import { Logo } from "./Logo";
 
-const CONTAS_TESTE = [
-  { nome: "Paulo Setúbal (Gerente)", email: "paulo@escritoriops.com.br", senha: "123456" },
-  { nome: "Ana Clara (Funcionária)", email: "ana@escritoriops.com.br", senha: "123456" },
-  { nome: "Beatriz Souza (Funcionária)", email: "beatriz@escritoriops.com.br", senha: "123456" },
-  { nome: "Camila Lima (Funcionária)", email: "camila@escritoriops.com.br", senha: "123456" },
-];
-
 export function Login({ onLoginSucesso }) {
-  const [email, setEmail] = useState("paulo@escritoriops.com.br");
-  const [senha, setSenha] = useState("123456");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setErro("");
+    setEnviando(true);
     try {
       const res = await api.login({ email, senha });
       salvarToken(res.token);
       onLoginSucesso(res.usuario);
     } catch (err) {
       setErro(err.message);
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -48,7 +45,7 @@ export function Login({ onLoginSucesso }) {
           <h1 style={{ color: "var(--preto-grafite)", fontSize: "1.5rem" }}>Escritório PS</h1>
         </div>
         <p style={{ color: "var(--marrom-galho)", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
-          Paulo Setúbal — Gestão Interna de Demandas
+          Gestão Interna de Demandas
         </p>
         {erro && (
           <div
@@ -90,52 +87,13 @@ export function Login({ onLoginSucesso }) {
           </div>
           <button
             type="submit"
+            disabled={enviando}
             className="btn-primario"
             style={{ width: "100%", marginTop: "0.5rem" }}
           >
-            Entrar no Sistema
+            {enviando ? "Entrando..." : "Entrar no Sistema"}
           </button>
         </form>
-        <div
-          style={{
-            marginTop: "1.5rem",
-            paddingTop: "1rem",
-            borderTop: "1px solid rgba(122, 106, 99, 0.25)",
-          }}
-        >
-          <p
-            style={{
-              fontSize: "0.8rem",
-              color: "var(--marrom-galho)",
-              marginBottom: "0.5rem",
-              fontWeight: 600,
-            }}
-          >
-            Acesso rápido (Teste):
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-            {CONTAS_TESTE.map((c) => (
-              <button
-                key={c.email}
-                type="button"
-                onClick={() => {
-                  setEmail(c.email);
-                  setSenha(c.senha);
-                }}
-                style={{
-                  textAlign: "left",
-                  padding: "0.45rem 0.7rem",
-                  fontSize: "0.8rem",
-                  backgroundColor: "var(--branco-gelo)",
-                  color: "var(--preto-grafite)",
-                  border: "1px solid rgba(122, 106, 99, 0.3)",
-                }}
-              >
-                {c.nome}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );
